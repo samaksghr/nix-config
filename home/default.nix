@@ -7,7 +7,7 @@
     ./ssh.nix
     ./bitwarden.nix
     ./dotfiles.nix
-    ./ghostty.nix
+    ./alacritty.nix
     ./gef.nix
     ./desktop/i3
   ];

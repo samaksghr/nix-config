@@ -21,15 +21,13 @@ rec {
       name = "antoine.mayol";
       email = "antoinemayol@yahoo.com";
       key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHsXcj+/xJ2+k6svbrLSODMXz7tOyQfv8wv8bTAD4Nr7";
-    };
-    school = {
-      name = "antoinemayol";
-      email = "antoine.mayol@epita.fr";
-      key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILYcPObZildeE8qjX1GWxJeomjyy84fbrpkYwB5HPLHZ";
+      # repos outside ~/personal that should still use this identity, relative to ~
+      # e.g. extraDirs = [ "private/some-repo" ];
+      extraDirs = [ ];
     };
     private = {
       name = "samaksghr";
-      email = ""; # was empty in the old config — set one if git complains
+      email = "CHANGE-ME@example.invalid"; # TODO: your private email
       key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMeehwpLDp4oQ7/hAqutngC60n53dSeoqJItpgffHztq";
     };
   };
