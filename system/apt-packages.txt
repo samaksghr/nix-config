@@ -1,0 +1,15 @@
+# Only what Nix/Home Manager can't do properly on Ubuntu: daemons, kernel modules,
+# udev rules, setcap binaries, login sessions. Everything else goes in home/packages.nix.
+# One package per line; installed by bootstrap.sh.
+
+# Docker daemon + compose plugin (adds you to the `docker` group)
+docker.io
+docker-compose-v2
+
+# Wireshark with non-root capture (dumpcap setcap + `wireshark` group)
+wireshark
+
+# Logitech receiver udev rules + app
+solaar
+
+# VMware Workstation isn't in apt: install the .bundle from Broadcom by hand (needs kernel modules).
