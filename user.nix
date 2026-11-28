@@ -9,7 +9,7 @@ rec {
   # nvim + tmux config repo. Cloned over HTTPS on first switch (no SSH key needed yet),
   # then the push URL is switched to SSH so you can commit back.
   dotfiles = {
-    dir = "${homeDirectory}/dotfiles";
+    dir = "${homeDirectory}/private/dotfiles";
     url = "https://git.dajaaj.fr/dajaaj/dotfiles.git";
     pushUrl = "git.dajaaj.fr:dajaaj/dotfiles.git";
   };

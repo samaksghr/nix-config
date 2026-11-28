@@ -70,11 +70,10 @@
     # --- security / RE / pwn (gdb + GEF live in gef.nix)
     ghidra
     burpsuite
-    ropgadget
+    # ropgadget: provided by gef.nix
     one_gadget
     pwninit
     reptor
-    exegol
 
     # --- gui apps
     discord

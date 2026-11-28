@@ -54,19 +54,41 @@ fi
 
 # ---------------------------------------------------------------------------
 step "Config repo -> $CONFIG_DIR"
-if [ ! -d "$CONFIG_DIR/.git" ]; then
-  mkdir -p "$(dirname "$CONFIG_DIR")"
+# If this script runs from a checkout (e.g. ~/private/nix-config), use that checkout and
+# point ~/.config/home-manager at it. If it was piped from wget/curl, clone instead.
+script_dir=""
+if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+  script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+  [ -f "$script_dir/flake.nix" ] && [ -f "$script_dir/user.nix" ] || script_dir=""
+fi
+
+backup_existing() {
+  local bak
+  bak="$CONFIG_DIR.bak-$(date +%Y%m%d-%H%M%S)"
+  echo "moving existing $CONFIG_DIR to $bak"
+  mv "$CONFIG_DIR" "$bak"
+}
+
+mkdir -p "$(dirname "$CONFIG_DIR")"
+if [ -n "$script_dir" ] && [ "$script_dir" != "$(readlink -f "$CONFIG_DIR" 2>/dev/null || true)" ]; then
+  # running from a checkout that isn't CONFIG_DIR yet -> symlink
+  if [ -e "$CONFIG_DIR" ] || [ -L "$CONFIG_DIR" ]; then backup_existing; fi
+  ln -s "$script_dir" "$CONFIG_DIR"
+  echo "linked $CONFIG_DIR -> $script_dir"
+elif [ -d "$CONFIG_DIR/.git" ] && [ -f "$CONFIG_DIR/flake.nix" ]; then
+  echo "already in place ($(readlink -f "$CONFIG_DIR"))"
+else
+  if [ -e "$CONFIG_DIR" ] || [ -L "$CONFIG_DIR" ]; then backup_existing; fi
   git clone "$CONFIG_REPO" "$CONFIG_DIR"
   git -C "$CONFIG_DIR" remote set-url --push origin "$CONFIG_PUSH"
-else
-  echo "already cloned"
 fi
 
 # ---------------------------------------------------------------------------
 step "Home Manager switch (first run takes a while)"
 # Existing ~/.bashrc, ~/.profile… are moved to *.hm-backup instead of failing.
 log="$(mktemp)"
-nix run "$CONFIG_DIR#home-manager" -- switch -b hm-backup --flake "$CONFIG_DIR#$USER" 2>&1 | tee "$log"
+flake_dir="$(readlink -f "$CONFIG_DIR")"
+nix run "$flake_dir#home-manager" -- switch -b hm-backup --flake "$flake_dir#$USER" 2>&1 | tee "$log"
 
 # ---------------------------------------------------------------------------
 step "GPU drivers for Nix apps (/run/opengl-driver)"
