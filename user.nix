@@ -35,5 +35,7 @@ rec {
   # Extra public keys used only by SSH host blocks (not tied to a git folder)
   extraKeys = {
     vps = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGw5uSBkYIgjKEYnISGZHnCApDlJl1pHCMW0CedUZjMM";
+    dockers = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIyOvUOacd0x/kGeirfs41Z+tKdzbOtwkhO6JnABGMrr";
+    backup = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILuBTzaI4s4mjUFBonQ22e4FIH6XwbytrZfvvQb/roTv";
   };
 }

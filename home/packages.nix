@@ -70,9 +70,11 @@
     # --- security / RE / pwn (gdb + GEF live in gef.nix)
     ghidra
     burpsuite
-    # ropgadget: provided by gef.nix
+    # ropgadget: provided by gef.nix (python lib incl. the ROPgadget binary) — listing it here too collides
     one_gadget
     pwninit
+    metasploit
+    aflplusplus
     reptor
 
     # --- gui apps

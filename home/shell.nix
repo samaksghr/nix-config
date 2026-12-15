@@ -1,4 +1,4 @@
-{ user, ... }:
+{ lib, user, ... }:
 let
   flake = "${user.configDir}#${user.username}";
 in
