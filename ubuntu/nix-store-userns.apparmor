@@ -1,0 +1,10 @@
+abi <abi/4.0>,
+include <tunables/global>
+
+# Ubuntu >= 24.04 blocks unprivileged user namespaces, which breaks the sandbox of Electron/Chromium
+# apps installed by Nix (Discord, VS Code, Obsidian, Bitwarden…): they refuse to start or
+# need --no-sandbox. This lets binaries in /nix/store use them, and nothing else.
+profile nix-store-userns /nix/store/** flags=(unconfined) {
+  userns,
+  include if exists <local/nix-store-userns>
+}

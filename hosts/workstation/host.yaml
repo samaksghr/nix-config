@@ -1,0 +1,14 @@
+# NixOS workstation. Platform: modules/platform/workstation.nix of nixos-fleet (>= v0.2.0).
+# Options: see the top of that file.
+schemaVersion: 1
+platform: workstation
+stateVersion: "26.05" # set once, always quoted, never changed
+system: x86_64-linux
+
+fleet:
+  timeZone: Europe/Paris
+  workstation:
+    user: dajaaj
+    desktop: hyprland
+    keyboardLayout: fr
+    # hashedPassword: "..."   # mkpasswd -m yescrypt   (else: run `passwd dajaaj` as root after install)

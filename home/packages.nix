@@ -1,6 +1,6 @@
 { pkgs, ... }:
 # All user apps come from here. Things that need kernel modules, daemons, udev rules or
-# file capabilities stay on apt: see system/apt-packages.txt.
+# file capabilities stay on apt: use apt or the NixOS config.
 {
   home.packages = with pkgs; [
     # --- cli basics
@@ -67,10 +67,13 @@
     ngrok
     xhost
 
-    # --- security / RE / pwn (gdb + GEF live in gef.nix)
+    # --- security / reverse engineering
+    gdb
+    radare2
+    binwalk
+    binutils
     ghidra
     burpsuite
-    # ropgadget: provided by gef.nix (python lib incl. the ROPgadget binary) — listing it here too collides
     one_gadget
     pwninit
     metasploit

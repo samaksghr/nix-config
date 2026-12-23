@@ -1,4 +1,4 @@
-{ user, ... }:
+{ lib, user, ... }:
 {
   imports = [
     ./packages.nix
@@ -7,25 +7,21 @@
     ./ssh.nix
     ./bitwarden.nix
     ./dotfiles.nix
-    ./alacritty.nix
-    ./gef.nix
-    ./desktop/i3
-  ];
+  ]
+  # The desktop (Hyprland, waybar…) only on NixOS. On Ubuntu you keep GNOME.
+  ++ lib.optional (!user.genericLinux) ./hyprland.nix;
 
   home = {
     inherit (user) username homeDirectory;
     stateVersion = "25.11"; # don't bump this later, it's not a version pin
   };
 
-  # Non-NixOS integration: XDG_DATA_DIRS for .desktop files (apps show up in GNOME),
-  # locale/terminfo fixes, and GPU drivers for Nix apps (one-time sudo step, see bootstrap.sh).
-  targets.genericLinux.enable = true;
+  # Non-NixOS integration: apps show up in GNOME, locale fixes, GPU drivers for Nix apps
+  # (one-time sudo step: Home Manager prints the command).
+  targets.genericLinux.enable = user.genericLinux;
   xdg.enable = true;
   fonts.fontconfig.enable = true;
 
   programs.home-manager.enable = true;
   systemd.user.startServices = "sd-switch";
-
-  # Optional i3 desktop (old setup). Ubuntu 26.04 GNOME is Wayland-only; you'd need `apt install i3`.
-  my.i3.enable = false;
 }

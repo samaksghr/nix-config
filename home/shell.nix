@@ -1,4 +1,6 @@
-{ lib, user, ... }:
+{ user, ... }:
+# Only what Nix has to know about. Your own aliases, functions and prompt go in
+# ~/private/dotfiles/bash/bashrc (sourced from dotfiles.nix), edited live, no switch.
 let
   flake = "${user.configDir}#${user.username}";
 in
@@ -18,29 +20,15 @@ in
     ];
     historySize = 50000;
 
+    # these depend on where the repo is, so they stay here
     shellAliases = {
-      ll = "ls -lah";
-      v = "nvim";
-
-      gs = "git status";
-      gp = "git pull";
-
-      dcup = "docker compose up";
-
-      # Home Manager
       hms = "home-manager switch --flake ${flake}";
       hmu = "nix flake update --flake ${user.configDir} && home-manager switch --flake ${flake}";
       hme = "$EDITOR ${user.configDir}";
       hmgc = "home-manager expire-generations '-14 days' && nix-collect-garbage";
+      # NixOS only
+      nrs = "sudo nixos-rebuild switch --flake ${user.configDir}#workstation";
     };
-
-    initExtra = ''
-      # git add + commit + push in one go:  gcp "message"
-      gcp() { git add -A && git commit -m "$1" && git push; }
-
-      # personal python venv, only if it exists
-      [ -f "$HOME/.venv/bin/activate" ] && source "$HOME/.venv/bin/activate"
-    '';
   };
 
   programs.fzf = {
