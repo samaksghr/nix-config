@@ -49,7 +49,7 @@ in
       };
 
       input = {
-        kb_layout = "fr";
+        kb_layout = "us";
         follow_mouse = 1;
         touchpad.natural_scroll = true;
       };
@@ -119,12 +119,22 @@ in
       ];
       clock.format = "{:%a %d %b  %H:%M}";
       battery.format = "{icon} {capacity}%";
-      battery.format-icons = [ "" "" "" "" "" ];
+      battery.format-icons = [
+        ""
+        ""
+        ""
+        ""
+        ""
+      ];
       network.format-wifi = "  {essid}";
       network.format-ethernet = "󰈀";
       network.format-disconnected = "󰖪";
       pulseaudio.format = "{icon} {volume}%";
-      pulseaudio.format-icons.default = [ "" "" "" ];
+      pulseaudio.format-icons.default = [
+        ""
+        ""
+        ""
+      ];
     };
     style = ''
       * { font-family: "JetBrainsMono Nerd Font"; font-size: 13px; border: none; }

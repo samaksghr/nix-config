@@ -17,6 +17,7 @@
 
   outputs =
     {
+      self,
       nixpkgs,
       home-manager,
       fleet,
@@ -43,13 +44,25 @@
 
       # The system: one folder in hosts/ per NixOS machine.
       #   sudo nixos-rebuild switch --flake .#workstation
-      nixosConfigurations = fleet.lib.mkFleet {
-        hostsDir = ./hosts;
-        extraModules = [ { nixpkgs.config.allowUnfree = true; } ];
-      };
+      nixosConfigurations =
+        fleet.lib.mkFleet {
+          hostsDir = ./hosts;
+          extraModules = [ { nixpkgs.config.allowUnfree = true; } ];
+        }
+        // {
+          # Installer USB stick (see iso/). Uses the library's nixpkgs, like the hosts.
+          installer = fleet.inputs.nixpkgs.lib.nixosSystem {
+            inherit system;
+            specialArgs = { inherit self; };
+            modules = [ ./iso ];
+          };
+        };
 
       # `nix run .#home-manager -- switch --flake .` uses the exact HM version pinned in flake.lock
-      packages.${system}.home-manager = home-manager.packages.${system}.home-manager;
+      packages.${system} = {
+        home-manager = home-manager.packages.${system}.home-manager;
+        iso = self.nixosConfigurations.installer.config.system.build.isoImage; # nix build .#iso
+      };
 
       formatter.${system} = pkgs.nixfmt;
     };

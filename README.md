@@ -12,6 +12,7 @@ home/             Home Manager (apps and dotfiles): one file per topic
   shell.nix  git.nix  ssh.nix  bitwarden.nix  dotfiles.nix
   hyprland.nix      the desktop, only on NixOS
 hosts/workstation/  the NixOS machine (host.yaml, extra.nix, hardware-configuration.nix)
+iso/              installer USB stick: this repo + `install-workstation` (encrypted install in one command)
 ubuntu/           AppArmor profile so Nix apps start on Ubuntu
 ```
 
@@ -43,13 +44,45 @@ sudo apparmor_parser -r /etc/apparmor.d/nix-store-userns
 Log out and in. Open Bitwarden → Settings → *Enable SSH agent*, then `ssh-add -L`.
 Docker, Wireshark and other root-level things come from apt.
 
+## Installer ISO (NixOS)
+
+```sh
+nix build .#iso                       # needs the repo committed or `git add`ed; result/iso/*.iso
+sudo dd if=result/iso/*.iso of=/dev/sdX bs=4M status=progress conv=fsync    # sdX = the USB stick
+```
+
+Boot the stick (UEFI), connect with `nmtui` if you are on wifi, then `install-workstation /dev/nvme0n1`.
+It erases the disk after a `YES`, asks for the LUKS passphrase, installs from the copy of this repo inside the ISO, and asks
+for the password of `dajaaj`. The ISO has the repo as it was when you built it: rebuild it after changing the config.
+The install still downloads packages (the ISO does not contain them); the manual steps below do the same by hand.
+
 ## NixOS
 
-1. Boot the installer, partition and mount, then `nixos-generate-config --root /mnt` and copy the generated
-   `hardware-configuration.nix` to `hosts/workstation/` (`git add` it: flakes only see tracked files).
-2. In `user.nix` set `genericLinux = false` (adds the Hyprland desktop config to Home Manager).
-3. `nixos-install --flake .#workstation`, reboot, log in as root on a console, `passwd dajaaj`.
-4. Log in with greetd, clone the repo to `~/.config/home-manager`, then `hms`.
+The root disk is encrypted (LUKS): the build fails if it is not (see `hosts/workstation/extra.nix`).
+
+1. Boot the installer, then partition (UEFI). On the laptop the disk is `/dev/nvme0n1` (partitions `p1`, `p2`), in a VM `/dev/vda`:
+   ```sh
+   parted /dev/vda -- mklabel gpt
+   parted /dev/vda -- mkpart ESP fat32 1MiB 1GiB
+   parted /dev/vda -- set 1 esp on
+   parted /dev/vda -- mkpart root 1GiB 100%
+   mkfs.fat -F32 -n BOOT /dev/vda1
+   cryptsetup luksFormat --type luks2 /dev/vda2      # choose a strong passphrase
+   cryptsetup open /dev/vda2 cryptroot
+   mkfs.ext4 -L nixos /dev/mapper/cryptroot
+   mount /dev/mapper/cryptroot /mnt && mkdir -p /mnt/boot && mount -o umask=0077 /dev/vda1 /mnt/boot
+   ```
+2. Get the repo and generate the hardware file while the disk is open (it records the LUKS device):
+   ```sh
+   export NIX_CONFIG="experimental-features = nix-command flakes"
+   nix-shell -p git --run "git clone https://git.dajaaj.fr/dajaaj/nix-config.git /mnt/etc/nixos-config"
+   cd /mnt/etc/nixos-config
+   nixos-generate-config --root /mnt --show-hardware-config > hosts/workstation/hardware-configuration.nix
+   git add hosts/workstation/hardware-configuration.nix      # flakes only see tracked files
+   ```
+3. `nixos-install --flake .#workstation --no-root-passwd`, then `nixos-enter --root /mnt -c 'passwd dajaaj'`, reboot.
+   At boot you type the LUKS passphrase, then log in with greetd.
+4. In `user.nix` set `genericLinux = false` (adds the Hyprland desktop config), clone the repo to `~/.config/home-manager`, then `hms`.
 
 Hyprland keys: `SUPER+Enter` terminal, `SUPER+D` launcher, `SUPER+Q` close, `SUPER+1..9` workspaces, `SUPER+L` lock.
 

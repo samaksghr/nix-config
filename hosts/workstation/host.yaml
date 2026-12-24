@@ -10,5 +10,5 @@ fleet:
   workstation:
     user: dajaaj
     desktop: hyprland
-    keyboardLayout: fr
+    keyboardLayout: us
     # hashedPassword: "..."   # mkpasswd -m yescrypt   (else: run `passwd dajaaj` as root after install)
